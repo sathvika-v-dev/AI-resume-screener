@@ -31,4 +31,23 @@ jobs:
               browser = p.chromium.launch()
               page = browser.new_page()
               page.goto("https://sathvika-resume-screener.streamlit.app", timeout=60000)
-              page.wait_for_timeout
+              page.wait_for_timeout(15000)
+
+              # Check main page and all iframes for the wake-up button
+              clicked = False
+              for frame in page.frames:
+                  btn = frame.locator("button:has-text('Yes, get this app back up')")
+                  if btn.count() > 0:
+                      print("Wake-up button found! Clicking...")
+                      btn.first.click(force=True)
+                      clicked = True
+                      break
+
+              if clicked:
+                  # Wait 45 seconds for the Streamlit container to fully boot
+                  page.wait_for_timeout(45000)
+              else:
+                  print("App is already awake!")
+
+              browser.close()
+          EOF
